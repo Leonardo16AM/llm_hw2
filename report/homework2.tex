@@ -1,0 +1,62 @@
+\documentclass{article}
+
+\begin{document}
+
+\section{Preliminary Questions}
+
+\subsection{(1) Understanding the similarity function $\sigma(c \cdot w)$}
+
+In the Word2Vec model, the similarity between a target word $w$ and a context word $c$ is given by the sigmoid of their dot product, $\sigma(c \cdot w) = \frac{1}{1 + e^{-c \cdot w}}$.  
+Since the sigmoid is a monotonically increasing function, large positive values of $c \cdot w$ correspond to similarities close to 1, and large negative values to similarities close to 0.
+
+\paragraph{(a) For $c \in C^+$:}
+The loss term for positive contexts is $-\log(\sigma(c \cdot w))$.  
+To minimize this loss, we need $\sigma(c \cdot w)$ to be as large as possible, i.e., close to 1.  
+This means that we should \emph{maximize} the similarity $\sigma(c \cdot w)$ (or equivalently, maximize $c \cdot w$).
+
+\paragraph{(b) For $c \in C^-$:}
+The loss term for negative contexts is $-\log(1 - \sigma(c \cdot w)) = -\log(\sigma(-c \cdot w))$.  
+To minimize this term, we need $\sigma(c \cdot w)$ to be as small as possible, i.e., close to 0.  
+This means we should \emph{minimize} the similarity $\sigma(c \cdot w)$.
+
+\paragraph{Geometrical interpretation.}
+In geometric terms, the dot product $c \cdot w$ measures how aligned the two vectors are.  
+For positive contexts, minimizing the loss means that the vectors of co-occurring words should point in similar directions, resulting in small angles and high cosine similarity.  
+For negative contexts, minimizing the loss pushes the vectors in opposite directions, increasing their angular distance.  
+As a result, the embedding space organizes itself such that words that often appear together are close, while unrelated words are far apart.
+
+\subsection{(2) Connection to contrastive learning (Chopra et al., 2005)}
+
+\paragraph{(a)}
+Contrastive learning is a representation learning approach that aims to bring similar examples closer together and push dissimilar examples apart in the embedding space.  
+For instance, in image recognition, two pictures of the same person should have similar representations, while pictures of different people should be far apart.  
+The model learns these relationships without requiring explicit class labels, but instead through pairwise similarity information.
+
+\paragraph{(b) Analogy of $Y$.}
+In the formulation of Chopra et al.~(2005),
+\[
+L(W, (Y, X_1, X_2)^i) = (1-Y)L_G(E_W(X_1, X_2)^i) + Y L_I(E_W(X_1, X_2)^i),
+\]
+the variable $Y$ indicates whether a pair of samples is similar or dissimilar:
+\[
+Y = 0 \text{ for similar pairs,} \quad Y = 1 \text{ for dissimilar pairs.}
+\]
+In our Word2Vec setup, this corresponds to whether a context word belongs to the positive or negative set:
+\[
+Y = 0 \leftrightarrow c \in C^+, \quad Y = 1 \leftrightarrow c \in C^-.
+\]
+
+\paragraph{(c) Analogy of $E_W$.}
+In Chopra et al., $E_W$ is a neural network with parameters $W$ that maps input samples into a shared embedding space.  
+In Word2Vec, the analogous role is played by the embedding tables $E_w$ (for target words) and $E_C$ (for context words).  
+They are not exactly the same, however, because Chopra's model applies the \emph{same} network to both inputs (shared weights), while Word2Vec maintains two separate embedding matrices for the two roles.
+
+\paragraph{(d) Analogy of $L_G$ and $L_I$.}
+The two loss components in Chopra et al. correspond directly to the positive and negative terms in the Word2Vec objective:
+\[
+L_G \longleftrightarrow -\log(\sigma(c \cdot w)), \quad
+L_I \longleftrightarrow -\log(1 - \sigma(c \cdot w)).
+\]
+
+
+\end{document}
